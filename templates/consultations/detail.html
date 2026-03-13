@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Consultation — Cabinet Médical{% endblock %}
+{% block page_title %}Détail de la consultation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card mb-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-semibold">
+          <i class="bi bi-clipboard2-pulse me-2 text-success"></i>
+          Consultation du {{ consultation.date|date:"d/m/Y à H:i" }}
+        </h6>
+        {% if not ordonnance %}
+        <a href="{% url 'ordonnance_nouvelle' consultation.pk %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-prescription2 me-1"></i>Créer une ordonnance
+        </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fw-semibold small text-muted mb-1">Patient</div>
+              <a href="{% url 'patient_detail' consultation.patient.pk %}" class="fw-bold text-decoration-none">
+                {{ consultation.patient }}
+              </a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3">
+              <div class="fw-semibold small text-muted mb-1">Médecin</div>
+              <div class="fw-bold">{{ consultation.medecin }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Constantes vitales -->
+        {% if consultation.tension_arterielle or consultation.poids or consultation.temperature %}
+        <h6 class="fw-semibold text-muted mb-2"><i class="bi bi-heart-pulse me-2"></i>Constantes vitales</h6>
+        <div class="row g-2 mb-4">
+          {% if consultation.tension_arterielle %}
+          <div class="col-auto">
+            <span class="badge bg-danger bg-opacity-10 text-danger fs-6 px-3 py-2">
+              <i class="bi bi-heart me-1"></i>{{ consultation.tension_arterielle }} mmHg
+            </span>
+          </div>
+          {% endif %}
+          {% if consultation.poids %}
+          <div class="col-auto">
+            <span class="badge bg-info bg-opacity-10 text-info fs-6 px-3 py-2">
+              ⚖️ {{ consultation.poids }} kg
+            </span>
+          </div>
+          {% endif %}
+          {% if consultation.taille %}
+          <div class="col-auto">
+            <span class="badge bg-secondary bg-opacity-10 text-secondary fs-6 px-3 py-2">
+              📏 {{ consultation.taille }} cm
+            </span>
+          </div>
+          {% endif %}
+          {% if consultation.temperature %}
+          <div class="col-auto">
+            <span class="badge bg-warning bg-opacity-10 text-warning fs-6 px-3 py-2">
+              🌡️ {{ consultation.temperature }}°C
+            </span>
+          </div>
+          {% endif %}
+          {% if consultation.get_imc %}
+          <div class="col-auto">
+            <span class="badge bg-success bg-opacity-10 text-success fs-6 px-3 py-2">
+              IMC: {{ consultation.get_imc }}
+            </span>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Contenu -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="fw-semibold small text-muted mb-1">Symptômes</div>
+            <div class="p-3 border rounded-3 small">{{ consultation.symptomes|linebreaksbr }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="fw-semibold small text-muted mb-1">Diagnostic</div>
+            <div class="p-3 border rounded-3 small">{{ consultation.diagnostic|linebreaksbr }}</div>
+          </div>
+          {% if consultation.traitement %}
+          <div class="col-12">
+            <div class="fw-semibold small text-muted mb-1">Traitement</div>
+            <div class="p-3 border rounded-3 small">{{ consultation.traitement|linebreaksbr }}</div>
+          </div>
+          {% endif %}
+          {% if consultation.examens_demandes %}
+          <div class="col-12">
+            <div class="fw-semibold small text-muted mb-1">Examens demandés</div>
+            <div class="p-3 border border-warning rounded-3 small">{{ consultation.examens_demandes|linebreaksbr }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Ordonnance liée -->
+    {% if ordonnance %}
+    <div class="card">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-prescription2 me-2 text-info"></i>Ordonnance associée</span>
+        <a href="{% url 'ordonnance_detail' ordonnance.pk %}" class="btn btn-sm btn-outline-info">
+          Voir l'ordonnance complète
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for med in ordonnance.medicaments.all %}
+          <div class="list-group-item px-3 py-2">
+            <div class="d-flex align-items-start gap-2">
+              <span class="badge bg-primary rounded-pill mt-1">{{ forloop.counter }}</span>
+              <div>
+                <div class="fw-semibold small">{{ med.nom }} — {{ med.dosage }}</div>
+                <div class="text-muted" style="font-size:.8rem">
+                  {{ med.frequence }} pendant {{ med.duree }}
+                  {% if med.instructions %} | {{ med.instructions }}{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

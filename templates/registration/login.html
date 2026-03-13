@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content_unauth %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center"
+     style="background: linear-gradient(135deg, #1a2341 0%, #0d6efd 100%);">
+  <div class="card shadow-lg" style="width: 420px; border-radius: 16px;">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px;font-size:1.8rem;">
+          <i class="bi bi-hospital"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Cabinet Médical</h4>
+        <p class="text-muted small">Connectez-vous pour accéder au système</p>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-danger py-2 small">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Identifiant</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-person text-muted"></i>
+            </span>
+            <input type="text" name="username" class="form-control border-start-0 ps-0"
+                   placeholder="Votre identifiant" required autofocus>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Mot de passe</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0">
+              <i class="bi bi-lock text-muted"></i>
+            </span>
+            <input type="password" name="password" class="form-control border-start-0 ps-0"
+                   placeholder="Votre mot de passe" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+        </button>
+      </form>
+
+      <div class="mt-4 p-3 bg-light rounded-3 small text-muted">
+        <i class="bi bi-info-circle me-1"></i>
+        <strong>Comptes de démonstration :</strong><br>
+        admin / admin123 &nbsp;|&nbsp; medecin / med123
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

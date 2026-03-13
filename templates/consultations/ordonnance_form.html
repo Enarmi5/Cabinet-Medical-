@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle ordonnance{% endblock %}
+{% block page_title %}Créer une ordonnance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle me-2"></i>
+      Ordonnance pour <strong>{{ consultation.patient }}</strong> —
+      Consultation du {{ consultation.date|date:"d/m/Y" }} avec {{ consultation.medecin }}
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 fw-semibold">
+          <i class="bi bi-prescription2 me-2 text-info"></i>Rédiger l'ordonnance
+        </h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <!-- Infos générales -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Date d'expiration</label>
+              {{ form.date_expiration }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Instructions générales</label>
+              {{ form.instructions_generales }}
+            </div>
+          </div>
+
+          <!-- Médicaments -->
+          <h6 class="fw-semibold text-muted mb-3">
+            <i class="bi bi-capsule me-2"></i>Médicaments prescrits
+          </h6>
+
+          {{ formset.management_form }}
+          <div id="medicaments-container">
+            {% for med_form in formset %}
+            <div class="medicament-row card mb-3 border-dashed">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold small text-muted">Médicament {{ forloop.counter }}</span>
+                  {% if formset.can_delete %}
+                  <div class="form-check">
+                    {{ med_form.DELETE }}
+                    <label class="form-check-label text-danger small">Supprimer</label>
+                  </div>
+                  {% endif %}
+                </div>
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label small">Nom du médicament</label>
+                    {{ med_form.nom }}
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Dosage</label>
+                    {{ med_form.dosage }}
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label small">Fréquence</label>
+                    {{ med_form.frequence }}
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Durée</label>
+                    {{ med_form.duree }}
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label small">Instructions particulières</label>
+                    {{ med_form.instructions }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <hr class="my-4">
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'consultation_detail' consultation.pk %}" class="btn btn-outline-secondary">Ignorer</a>
+            <button type="submit" class="btn btn-info text-white">
+              <i class="bi bi-check2 me-1"></i>Créer l'ordonnance
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

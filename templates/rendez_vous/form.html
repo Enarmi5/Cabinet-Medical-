@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }} — Cabinet Médical{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 fw-semibold">
+          <i class="bi bi-calendar-plus me-2 text-primary"></i>{{ titre }}
+        </h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Patient *</label>
+              {{ form.patient }}
+              {% if form.patient.errors %}<div class="text-danger small">{{ form.patient.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Médecin *</label>
+              {{ form.medecin }}
+              {% if form.medecin.errors %}<div class="text-danger small">{{ form.medecin.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Date et heure *</label>
+              {{ form.date_heure }}
+              {% if form.date_heure.errors %}<div class="text-danger small">{{ form.date_heure.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Statut</label>
+              {{ form.statut }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Motif *</label>
+              {{ form.motif }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Notes</label>
+              {{ form.notes }}
+            </div>
+          </div>
+          <hr class="my-4">
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'rdv_liste' %}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check2 me-1"></i>Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

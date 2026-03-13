@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle consultation{% endblock %}
+{% block page_title %}Nouvelle consultation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    {% if rdv %}
+    <div class="alert alert-info mb-4">
+      <i class="bi bi-calendar-check me-2"></i>
+      <strong>Rendez-vous du {{ rdv.date_heure|date:"d/m/Y à H:i" }}</strong> —
+      Patient : <strong>{{ rdv.patient }}</strong> | Motif : {{ rdv.motif }}
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 fw-semibold">
+          <i class="bi bi-clipboard2-plus me-2 text-warning"></i>Formulaire de consultation
+        </h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          {% if not rdv %}
+          <div class="row g-3 mb-4 p-3 bg-light rounded-3">
+            <h6 class="fw-semibold text-muted">Sélectionner le patient et le médecin</h6>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Patient *</label>
+              <select name="patient_id" class="form-select" required>
+                <option value="">— Choisir un patient —</option>
+                {% for p in patients %}
+                <option value="{{ p.pk }}">{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Médecin *</label>
+              <select name="medecin_id" class="form-select" required>
+                <option value="">— Choisir un médecin —</option>
+                {% for m in medecins %}
+                <option value="{{ m.pk }}">{{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Constantes vitales -->
+          <h6 class="fw-semibold text-muted mb-3">
+            <i class="bi bi-heart-pulse me-2"></i>Constantes vitales
+          </h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label class="form-label small">Tension artérielle</label>
+              {{ form.tension_arterielle }}
+              <div class="form-text">Ex: 120/80</div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Poids (kg)</label>
+              {{ form.poids }}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Taille (cm)</label>
+              {{ form.taille }}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Température (°C)</label>
+              {{ form.temperature }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small">Fréquence cardiaque</label>
+              {{ form.frequence_cardiaque }}
+              <div class="form-text">bpm</div>
+            </div>
+          </div>
+
+          <!-- Contenu médical -->
+          <h6 class="fw-semibold text-muted mb-3">
+            <i class="bi bi-clipboard2-pulse me-2"></i>Contenu de la consultation
+          </h6>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Symptômes *</label>
+              {{ form.symptomes }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Diagnostic *</label>
+              {{ form.diagnostic }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Traitement prescrit</label>
+              {{ form.traitement }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Examens demandés</label>
+              {{ form.examens_demandes }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Notes</label>
+              {{ form.notes }}
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'rdv_liste' %}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-check2 me-1"></i>Enregistrer et créer ordonnance
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

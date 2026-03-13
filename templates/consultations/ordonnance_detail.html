@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Ordonnance — {{ ordonnance.consultation.patient }}{% endblock %}
+{% block page_title %}Ordonnance{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    #sidebar, .topbar, .no-print { display: none !important; }
+    #main { margin-left: 0 !important; }
+    .page-content { padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+  }
+  .ordonnance-paper {
+    max-width: 700px; margin: 0 auto;
+    border: 2px solid #0d6efd;
+    border-radius: 12px;
+  }
+  .ordonnance-header {
+    background: linear-gradient(135deg, #1a2341, #0d6efd);
+    color: white; border-radius: 10px 10px 0 0;
+    padding: 1.5rem;
+  }
+  .rx-symbol {
+    font-size: 3rem; font-weight: 900; color: rgba(255,255,255,0.3);
+    line-height: 1;
+  }
+  .med-line {
+    border-left: 3px solid #0d6efd;
+    padding-left: 1rem; margin-bottom: 1rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end gap-2 mb-3 no-print">
+  <a href="{% url 'consultation_detail' ordonnance.consultation.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Retour à la consultation
+  </a>
+  <button onclick="window.print()" class="btn btn-primary btn-sm">
+    <i class="bi bi-printer me-1"></i>Imprimer
+  </button>
+</div>
+
+<!-- ORDONNANCE -->
+<div class="ordonnance-paper card">
+  <!-- En-tête -->
+  <div class="ordonnance-header">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <div class="rx-symbol">℞</div>
+        <h5 class="fw-bold mb-0">ORDONNANCE MÉDICALE</h5>
+        <div class="small opacity-75 mt-1">Cabinet Médical</div>
+      </div>
+      <div class="text-end small">
+        <div class="opacity-75">Médecin prescripteur</div>
+        <div class="fw-bold">{{ ordonnance.consultation.medecin }}</div>
+        <div class="opacity-75">{{ ordonnance.consultation.medecin.specialite }}</div>
+        <div class="opacity-75">N° {{ ordonnance.consultation.medecin.numero_ordre }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <!-- Infos patient -->
+    <div class="row mb-4 pb-3 border-bottom">
+      <div class="col-md-6">
+        <div class="text-muted small">Patient</div>
+        <div class="fw-bold">{{ ordonnance.consultation.patient }}</div>
+        <div class="text-muted small">
+          {{ ordonnance.consultation.patient.get_age }} ans —
+          {{ ordonnance.consultation.patient.get_sexe_display }}
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Date d'émission</div>
+        <div class="fw-semibold">{{ ordonnance.date_emission|date:"d/m/Y" }}</div>
+      </div>
+      <div class="col-md-3">
+        {% if ordonnance.date_expiration %}
+        <div class="text-muted small">Date d'expiration</div>
+        <div class="fw-semibold">{{ ordonnance.date_expiration|date:"d/m/Y" }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Médicaments -->
+    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-capsule me-2"></i>Médicaments prescrits</h6>
+
+    {% for med in ordonnance.medicaments.all %}
+    <div class="med-line">
+      <div class="d-flex align-items-start gap-2">
+        <span class="badge bg-primary rounded-pill" style="min-width:24px;text-align:center;">{{ forloop.counter }}</span>
+        <div>
+          <div class="fw-bold">{{ med.nom }}</div>
+          <div class="text-muted small">
+            <strong>Dosage :</strong> {{ med.dosage }} &bull;
+            <strong>Fréquence :</strong> {{ med.frequence }} &bull;
+            <strong>Durée :</strong> {{ med.duree }}
+          </div>
+          {% if med.instructions %}
+          <div class="text-muted small fst-italic">⚠️ {{ med.instructions }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Instructions générales -->
+    {% if ordonnance.instructions_generales %}
+    <div class="alert alert-warning mt-3 small">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      <strong>Instructions générales :</strong> {{ ordonnance.instructions_generales }}
+    </div>
+    {% endif %}
+
+    <!-- Signature -->
+    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+      <div class="text-center">
+        <div class="text-muted small mb-3">Signature et cachet du médecin</div>
+        <div style="width:180px; height:60px; border-bottom:2px solid #dee2e6;"></div>
+        <div class="small fw-semibold mt-1">{{ ordonnance.consultation.medecin }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

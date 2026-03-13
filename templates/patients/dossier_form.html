@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Dossier médical — {{ patient }}{% endblock %}
+{% block page_title %}Dossier médical{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 fw-semibold">
+          <i class="bi bi-folder2-open me-2 text-warning"></i>
+          Dossier médical — {{ patient }}
+        </h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-12">
+              <label class="form-label fw-semibold small">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <hr class="my-4">
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-check2 me-1"></i>Mettre à jour
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

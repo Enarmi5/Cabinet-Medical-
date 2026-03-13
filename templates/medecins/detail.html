@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ medecin }} — Cabinet Médical{% endblock %}
+{% block page_title %}Fiche médecin{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+           style="width:72px;height:72px;font-size:1.4rem;font-weight:700;flex-shrink:0;">
+        Dr
+      </div>
+      <div>
+        <h4 class="fw-bold mb-1">{{ medecin }}</h4>
+        <span class="badge bg-primary">{{ medecin.specialite }}</span>
+        <div class="text-muted small mt-1">
+          N° ordre : {{ medecin.numero_ordre }} &bull;
+          Tarif : {{ medecin.tarif_consultation }} MAD
+        </div>
+        {% if medecin.biographie %}
+        <div class="text-muted small mt-1">{{ medecin.biographie }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-calendar3 me-2 text-primary"></i>Planning du jour
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for rdv in rdv_today %}
+          <div class="list-group-item px-3 py-2">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fw-semibold small">{{ rdv.date_heure|date:"H:i" }} — {{ rdv.patient }}</div>
+                <div class="text-muted" style="font-size:.8rem">{{ rdv.motif }}</div>
+              </div>
+              <span class="badge badge-statut-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="list-group-item text-center text-muted py-4">
+            Aucun rendez-vous aujourd'hui
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-clipboard2-pulse me-2 text-success"></i>Dernières consultations
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for c in consultations_recentes %}
+          <a href="{% url 'consultation_detail' c.pk %}" class="list-group-item list-group-item-action px-3 py-2">
+            <div class="fw-semibold small">{{ c.date|date:"d/m/Y" }} — {{ c.patient }}</div>
+            <div class="text-muted" style="font-size:.8rem">{{ c.diagnostic|truncatechars:60 }}</div>
+          </a>
+          {% empty %}
+          <div class="list-group-item text-center text-muted py-4">Aucune consultation</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

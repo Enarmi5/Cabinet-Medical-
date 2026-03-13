@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient }} — Cabinet Médical{% endblock %}
+{% block page_title %}Fiche patient{% endblock %}
+
+{% block content %}
+<!-- En-tête patient -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+           style="width:72px;height:72px;font-size:1.5rem;font-weight:700;flex-shrink:0;">
+        {{ patient.prenom|first }}{{ patient.nom|first }}
+      </div>
+      <div class="flex-grow-1">
+        <h4 class="fw-bold mb-1">{{ patient.nom }} {{ patient.prenom }}</h4>
+        <div class="text-muted small d-flex flex-wrap gap-3">
+          <span><i class="bi bi-calendar me-1"></i>{{ patient.date_naissance|date:"d/m/Y" }} ({{ patient.get_age }} ans)</span>
+          <span><i class="bi bi-gender-ambiguous me-1"></i>{{ patient.get_sexe_display }}</span>
+          <span><i class="bi bi-phone me-1"></i>{{ patient.telephone }}</span>
+          {% if patient.email %}<span><i class="bi bi-envelope me-1"></i>{{ patient.email }}</span>{% endif %}
+          <span class="badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-droplet me-1"></i>{{ patient.groupe_sanguin }}</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'rdv_nouveau' %}?patient={{ patient.pk }}" class="btn btn-success btn-sm">
+          <i class="bi bi-calendar-plus me-1"></i>Nouveau RDV
+        </a>
+        <a href="{% url 'consultation_nouvelle' %}?patient_id={{ patient.pk }}" class="btn btn-warning btn-sm">
+          <i class="bi bi-clipboard2-plus me-1"></i>Consulter
+        </a>
+        <a href="{% url 'patient_modifier' patient.pk %}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Dossier médical -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-folder2-open me-2 text-warning"></i>Dossier médical</span>
+        <a href="{% url 'dossier_modifier' patient.pk %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-pencil"></i>
+        </a>
+      </div>
+      <div class="card-body small">
+        {% if dossier %}
+          <div class="mb-2">
+            <div class="fw-semibold text-muted mb-1">Antécédents médicaux</div>
+            <div>{{ dossier.antecedents_medicaux|default:"—"|linebreaksbr }}</div>
+          </div>
+          <div class="mb-2">
+            <div class="fw-semibold text-muted mb-1">Allergies</div>
+            <div>{{ dossier.allergies|default:"Aucune connue" }}</div>
+          </div>
+          <div class="mb-2">
+            <div class="fw-semibold text-muted mb-1">Maladies chroniques</div>
+            <div>{{ dossier.maladies_chroniques|default:"—" }}</div>
+          </div>
+          <div>
+            <div class="fw-semibold text-muted mb-1">Traitements en cours</div>
+            <div>{{ dossier.traitements_en_cours|default:"—" }}</div>
+          </div>
+        {% else %}
+          <div class="text-muted text-center py-3">
+            <i class="bi bi-folder-x fs-3 d-block mb-2"></i>
+            Aucun dossier médical
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Consultations -->
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-clipboard2-pulse me-2 text-success"></i>Historique des consultations
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for c in consultations %}
+          <a href="{% url 'consultation_detail' c.pk %}" class="list-group-item list-group-item-action px-3 py-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-semibold small">{{ c.date|date:"d/m/Y" }} — Dr. {{ c.medecin }}</div>
+                <div class="text-muted" style="font-size:.8rem">
+                  <strong>Diagnostic :</strong> {{ c.diagnostic|truncatechars:80 }}
+                </div>
+              </div>
+              <i class="bi bi-chevron-right text-muted small"></i>
+            </div>
+          </a>
+          {% empty %}
+          <div class="list-group-item text-center text-muted py-3">Aucune consultation</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Ordonnances -->
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-prescription2 me-2 text-info"></i>Ordonnances
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for ord in ordonnances %}
+          <a href="{% url 'ordonnance_detail' ord.pk %}" class="list-group-item list-group-item-action px-3 py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold small">{{ ord.date_emission|date:"d/m/Y" }}</div>
+                <div class="text-muted" style="font-size:.8rem">
+                  {{ ord.medicaments.count }} médicament(s)
+                </div>
+              </div>
+              {% if ord.valide %}
+                <span class="badge bg-success">Valide</span>
+              {% else %}
+                <span class="badge bg-secondary">Expirée</span>
+              {% endif %}
+            </div>
+          </a>
+          {% empty %}
+          <div class="list-group-item text-center text-muted py-3">Aucune ordonnance</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
